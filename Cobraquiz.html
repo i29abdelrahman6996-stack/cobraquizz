@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Non-Renewable Resources Quiz</title>
+<style>
+body { 
+  font-family: 'Segoe UI', Arial, sans-serif; 
+  background: linear-gradient(135deg, #0f1724, #1a2333); 
+  color:#fff; 
+  margin:0; 
+  padding:0; 
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  text-align:center;
+}
+
+/* Generic card container */
+.card { 
+  width:100%;
+  max-width:600px; 
+  margin:0 auto; 
+  padding:24px; 
+  background:rgba(26,35,51,0.9); 
+  border-radius:20px; 
+  box-shadow:0 8px 24px rgba(0,0,0,0.5); 
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+}
+
+/* Headings */
+h1 { font-size:26px; margin-bottom:10px; }
+h2 { font-size:22px; margin:12px 0; }
+p  { font-size:16px; margin:8px 0; }
+
+/* Input field */
+input { 
+  padding:12px; 
+  border-radius:12px; 
+  border:1px solid #444; 
+  background:#0f1724; 
+  color:#fff; 
+  width:80%; 
+  font-size:16px;
+  margin:16px auto; 
+}
+
+/* Main buttons */
+button { 
+  font-weight:600; 
+  border:none; 
+  cursor:pointer; 
+  border-radius:50px;
+  padding:14px 28px;
+  font-size:17px;
+  width:80%;
+  max-width:300px;
+  margin:14px 0;
+}
+button:active { transform: scale(0.96); }
+
+#startBtn {
+  background:linear-gradient(135deg,#10b981,#059669);
+  box-shadow:0 6px 15px rgba(16,185,129,0.4);
+}
+#nextBtn {
+  background:linear-gradient(135deg,#1e90ff,#3b82f6);
+  box-shadow:0 6px 15px rgba(30,144,255,0.4);
+}
+#retryBtn {
+  background:linear-gradient(135deg,#f59e0b,#d97706);
+  box-shadow:0 6px 15px rgba(245,158,11,0.4);
+}
+
+/* Question text */
+#qText { 
+  font-size:18px; 
+  font-weight:600; 
+  margin-bottom:20px;
+  line-height:1.4;
+}
+
+/* Options */
+.option {
+  display:block;
+  margin:12px 0;
+  padding:16px 20px;
+  border-radius:14px;
+  background:linear-gradient(135deg,#1e3c72,#2a5298);
+  color:#fff;
+  font-size:16px;
+  width:100%;
+  max-width:500px;
+  text-align:center;
+  transition: all 0.3s ease;
+}
+.option:hover { transform: scale(1.03); }
+.option.correct { background:linear-gradient(135deg,#22c55e,#16a34a); }
+.option.incorrect { background:linear-gradient(135deg,#ef4444,#b91c1c); }
+
+/* Timer */
+#timerBar { 
+  height:12px; 
+  background:#22c55e; 
+  width:100%; 
+  border-radius:6px; 
+  margin-top:18px; 
+}
+#timerText { 
+  margin-top:8px; 
+  font-size:15px; 
+  color:#9aa4b2; 
+}
+
+/* Countdown screen */
+#countdown {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+}
+#countNum {
+  font-size:120px;
+  font-weight:800;
+  animation: fadeZoom 1s linear;
+}
+@keyframes fadeZoom {
+  0% { opacity:1; transform:scale(1); }
+  100% { opacity:0; transform:scale(2.5); }
+}
+</style>
+</head>
+<body>
+<div class="card" id="landing">
+<h1>Non-Renewable Resources Quiz</h1>
+<p>9th Grade Game</p>
+<input id="playerName" placeholder="Your name (optional)"><br>
+<button id="startBtn" type="button">Start Quiz</button>
+</div>
+
+<!-- Countdown Screen -->
+<div id="countdown" style="display:none;">
+  <div id="countNum"></div>
+</div>
+
+<div class="card" id="quiz" style="display:none">
+<div id="qText" style="font-weight:600; font-size:18px; margin-bottom:12px;"></div>
+<div id="options"></div>
+<p id="qCount" style="margin-top:12px;"></p>
+<button id="nextBtn" type="button" style="display:none">Next</button>
+<div id="timerBar"></div>
+<div id="timerText">30s</div>
+</div>
+
+<div class="card" id="result" style="display:none">
+<h2 id="resultTitle"></h2>
+<p id="resultText"></p>
+<button id="retryBtn" type="button">Play Again</button>
+</div>
+
+<script>
+const QUESTIONS = [
+  {q:"Which of these is a non-renewable resource?", opts:["Coal","Wind","Sunlight","Water"], a:0},
+  {q:"Fossil fuels are mainly made from:", opts:["Dead plants and animals","Fresh water","Rocks","Plastic"], a:0},
+  {q:"Which non-renewable resource is a black solid?", opts:["Coal","Oil","Natural gas","Salt"], a:0},
+  {q:"Which non-renewable resource is a thick liquid?", opts:["Oil","Coal","Natural gas","Wood"], a:0},
+  {q:"Which non-renewable resource is found in gas form?", opts:["Natural gas","Coal","Oil","Sand"], a:0},
+  {q:"What is released when fossil fuels are burned?", opts:["Carbon dioxide","Oxygen","Nitrogen","Water vapor"], a:0},
+  {q:"Which non-renewable resource is often turned into gasoline?", opts:["Oil","Coal","Natural gas","Wood"], a:0},
+  {q:"Which non-renewable resource is mostly used in power plants?", opts:["Coal","Oil","Natural gas","Wood"], a:0},
+  {q:"What happens to fossil fuels if we keep using them?", opts:["They run out","They refill fast","They last forever","They grow on trees"], a:0},
+  {q:"Why are fossil fuels called non-renewable?", opts:["They take millions of years to form","They are free","They never pollute","They are replaced every year"], a:0},
+  {q:"Which fuel is mainly used for heating homes?", opts:["Natural gas","Coal","Oil","Wood"], a:0},
+  {q:"What harmful effect comes from burning coal?", opts:["Air pollution","Cleaner air","Fresh water","Less heat"], a:0},
+  {q:"Which non-renewable fuel is mostly used for making electricity worldwide?", opts:["Coal","Oil","Natural gas","Wood"], a:0},
+  {q:"What happens when we burn too much fossil fuel?", opts:["Global warming","Cleaner air","Healthier soil","More oxygen"], a:0},
+  {q:"What is one reason coal, oil, and gas are harmful?", opts:["They pollute the air","They are free","They make food","They grow quickly"], a:0}
+];
+
+let state={index:0,score:0,timer:null,timeLeft:30};
+
+function el(id){ return document.getElementById(id); }
+function show(id){ ["landing","quiz","result","countdown"].forEach(s=>el(s).style.display=(s===id)?"flex":"none"); }
+function startTimer(){ 
+  clearInterval(state.timer); 
+  state.timeLeft=30; 
+  el("timerText").textContent="30s"; 
+  el("timerBar").style.width="100%"; 
+  state.timer=setInterval(()=>{ 
+    state.timeLeft--; 
+    el("timerText").textContent=state.timeLeft+"s"; 
+    el("timerBar").style.width=(state.timeLeft/30*100)+"%"; 
+    if(state.timeLeft <= 0){ 
+      clearInterval(state.timer); 
+      revealAnswer(-1);  
+      setTimeout(nextQ, 1500); 
+    } 
+  },1000); 
+}
+
+// Shuffle helper
+function shuffleOptions(q){
+  let opts = q.opts.map((opt, i) => ({text: opt, index: i}));
+  for(let i = opts.length - 1; i > 0; i--){
+    let j = Math.floor(Math.random() * (i + 1));
+    [opts[i], opts[j]] = [opts[j], opts[i]];
+  }
+  return opts;
+}
+
+function renderQuestion(){
+  startTimer();
+  const q=QUESTIONS[state.index];
+  el("qText").textContent=q.q;
+  const shuffled = shuffleOptions(q);
+  el("options").innerHTML="";
+  shuffled.forEach((opt,i)=>{
+    const b = document.createElement("button");
+    b.className = "option";
+    b.setAttribute("type","button");
+    b.innerHTML = opt.text;
+    b.dataset.idx = opt.index; // original option index
+    b.addEventListener("click", ()=> choose(opt.index));
+    el("options").appendChild(b);
+  });
+  el("qCount").textContent = `Question ${state.index+1} of ${QUESTIONS.length}`;
+  el("nextBtn").style.display="none";
+}
+function choose(i){ clearInterval(state.timer); revealAnswer(i); }
+function revealAnswer(chosen){
+  const q = QUESTIONS[state.index];
+  const options = el("options").children;
+  for(let j=0; j<options.length; j++){
+    const optIndex = parseInt(options[j].dataset.idx, 10);
+    if(optIndex === q.a) options[j].classList.add("correct");
+    if(optIndex === chosen && chosen !== q.a) options[j].classList.add("incorrect");
+    options[j].disabled = true;
+  }
+  if(chosen === q.a) state.score++;
+  el("nextBtn").style.display = "inline-block";
+}
+function nextQ(){
+  state.index++;
+  if(state.index < QUESTIONS.length){ 
+    renderQuestion(); 
+  } else { 
+    show("result"); 
+
+    let player = el("playerName").value.trim();
+    let nameText = player ? `Well done, ${player}!` : "Well done!";
+    el("resultTitle").textContent = `${nameText} Your score: ${state.score}/${QUESTIONS.length}`;
+    
+    let msg = "";
+    let color = "";
+    
+    if(state.score >= 12){
+      msg = "🎉 Excellent work! You really understand non-renewable resources.";
+      color = "linear-gradient(135deg,#22c55e,#16a34a)";
+    } else if(state.score >= 7){
+      msg = "🙂 Good effort! You know a lot, just review a bit more.";
+      color = "linear-gradient(135deg,#f59e0b,#d97706)";
+    } else {
+      msg = "🤔 Keep practicing! You'll get better with more review.";
+      color = "linear-gradient(135deg,#ef4444,#b91c1c)";
+    }
+    
+    el("resultText").textContent = msg;
+    el("resultText").style.background = color;
+    el("resultText").style.padding = "14px 18px";
+    el("resultText").style.borderRadius = "12px";
+    el("resultText").style.color = "#fff";
+    el("resultText").style.marginTop = "12px";
+    el("resultText").style.fontWeight = "600";
+    el("resultText").style.boxShadow = "0 6px 18px rgba(0,0,0,0.4)";
+  }
+}
+function startQuiz(){
+  state.index=0; state.score=0;
+  show("countdown");
+  
+  let count = 3;
+  el("countNum").textContent = count;
+  el("countNum").style.animation = "fadeZoom 1s linear";
+  
+  let countdownInterval = setInterval(()=>{
+    count--;
+    if(count > 0){
+      el("countNum").textContent = count;
+      el("countNum").style.animation = "none";
+      void el("countNum").offsetWidth; 
+      el("countNum").style.animation = "fadeZoom 1s linear";
+    } else {
+      clearInterval(countdownInterval);
+      show("quiz");
+      renderQuestion();
+    }
+  }, 1000);
+}
+el("startBtn").addEventListener("click",startQuiz);
+
+el("nextBtn").addEventListener("click",nextQ);
+el("retryBtn").addEventListener("click",()=>{ show("landing"); });
+</script>
+</body>
+</html>
